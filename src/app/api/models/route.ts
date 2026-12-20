@@ -1,4 +1,4 @@
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 import { NextRequest } from "next/server";
 
@@ -44,11 +44,11 @@ export async function POST(request: NextRequest) {
     } else {
       let base: string;
       if (provider === "freellmapi") {
-        if (process.env.NODE_ENV === "production") throw new Error("The local FreeLLMAPI endpoint is available only during local development.");
+        if (process.env.FREELLMAPI_LOCAL_ENABLED !== "true") throw new Error("Local FreeLLMAPI access is disabled. Set FREELLMAPI_LOCAL_ENABLED=true only on your private laptop server.");
         if (!baseUrl) throw new Error("FreeLLMAPI Base URL is required.");
         const parsed = new URL(baseUrl);
         const host = parsed.hostname.toLowerCase();
-        if (!["localhost", "127.0.0.1", "::1"].includes(host) || !["http:", "https:"].includes(parsed.protocol)) throw new Error("FreeLLMAPI must use a local loopback URL.");
+        if (!["localhost", "127.0.0.1", "::1"].includes(host) || !["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error("FreeLLMAPI must use a credential-free local loopback URL.");
         parsed.search = ""; parsed.hash = "";
         base = parsed.toString().replace(/\/+$/, "");
       } else {
