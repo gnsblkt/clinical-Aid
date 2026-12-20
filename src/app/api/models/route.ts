@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
         const host = parsed.hostname.toLowerCase();
         if (!["localhost", "127.0.0.1", "::1"].includes(host) || !["http:", "https:"].includes(parsed.protocol)) throw new Error("FreeLLMAPI must use a local loopback URL.");
         parsed.search = ""; parsed.hash = "";
-        base = parsed.toString().replace(/\\/+$/, "");
+        base = parsed.toString().replace(/\/+$/, "");
       } else {
         base = safeBase(provider, baseUrl);
       }
