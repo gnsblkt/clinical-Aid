@@ -1,4 +1,4 @@
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 import { NextRequest } from "next/server";
 import { MEDICAL_INTELLIGENCE_SYSTEM_PROMPT } from "@/lib/ai/medicalIntelligence";
@@ -36,13 +36,13 @@ function safeCustomUrl(value: string) {
 }
 function getBase(provider: Provider, baseUrl?: string) {
   if (provider === "freellmapi") {
-    if (process.env.NODE_ENV === "production") throw new Error("The local FreeLLMAPI endpoint is available only during local development.");
+    if (process.env.FREELLMAPI_LOCAL_ENABLED !== "true") throw new Error("Local FreeLLMAPI access is disabled. Set FREELLMAPI_LOCAL_ENABLED=true only on your private laptop server.");
     if (!baseUrl) throw new Error("FreeLLMAPI Base URL is required.");
     let url: URL;
     try { url = new URL(baseUrl); } catch { throw new Error("FreeLLMAPI Base URL must be a valid URL."); }
     const host = url.hostname.toLowerCase();
     const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1";
-    if (!loopback || !["http:", "https:"].includes(url.protocol)) throw new Error("For local development, FreeLLMAPI must use a loopback address such as http://127.0.0.1:31415/v1.");
+    if (!loopback || !["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error("FreeLLMAPI must use a credential-free loopback URL such as http://127.0.0.1:31415/v1.");
     url.search = ""; url.hash = "";
     return url.toString().replace(/\/+$/, "");
   }
