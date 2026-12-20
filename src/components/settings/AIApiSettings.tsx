@@ -11,6 +11,7 @@ export const PROVIDERS:{id:AIProvider;label:string;defaultModel:string;baseUrl:s
 {id:"openai",label:"OpenAI",defaultModel:"gpt-4o-mini",baseUrl:"https://api.openai.com/v1"},
 {id:"claude",label:"Anthropic Claude",defaultModel:"claude-3-5-haiku-latest",baseUrl:"https://api.anthropic.com/v1"},
 {id:"deepseek",label:"DeepSeek",defaultModel:"deepseek-chat",baseUrl:"https://api.deepseek.com/v1"},
+{id:"freellmapi",label:"FreeLLMAPI (Local Router)",defaultModel:"auto",baseUrl:"http://127.0.0.1:31415/v1"},
 {id:"custom",label:"Custom Endpoint",defaultModel:"",baseUrl:""}];
 export type ProviderSettings={provider:AIProvider;apiKey:string;model:string;baseUrl:string};
 const keyFor=(p:AIProvider)=>`clinical_aid_key_${p}`,modelFor=(p:AIProvider)=>`clinical_aid_model_${p}`,urlFor=(p:AIProvider)=>`clinical_aid_base_url_${p}`;
