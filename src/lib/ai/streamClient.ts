@@ -1,4 +1,4 @@
-export type AIProvider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "custom";
+export type AIProvider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "freellmapi" | "custom";
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 export type StreamOptions = {
   messages: ChatMessage[];
@@ -14,7 +14,7 @@ export type StreamOptions = {
 };
 export type ConnectionConfig = { provider: AIProvider; apiKey: string; model: string; baseUrl: string };
 
-const PROVIDERS: AIProvider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "custom"];
+const PROVIDERS: AIProvider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "freellmapi", "custom"];
 
 /** Access browser storage defensively: unavailable during SSR and may throw in restricted contexts. */
 function getBrowserStorage(): Storage | null {

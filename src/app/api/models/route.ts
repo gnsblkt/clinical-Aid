@@ -1,8 +1,8 @@
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 import { NextRequest } from "next/server";
 
-type Provider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "custom";
+type Provider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "freellmapi" | "custom";
 const BASES: Partial<Record<Provider, string>> = {
   groq: "https://api.groq.com/openai/v1",
   openrouter: "https://openrouter.ai/api/v1",
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   let body: any;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400 }); }
   const { provider, apiKey, baseUrl } = body ?? {};
-  const providers: Provider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "custom"];
+  const providers: Provider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "freellmapi", "custom"];
   if (!providers.includes(provider) || typeof apiKey !== "string" || !apiKey.trim() || apiKey.length > 4096) {
     return Response.json({ error: "A supported provider and API key are required." }, { status: 400 });
   }
@@ -42,7 +42,18 @@ export async function POST(request: NextRequest) {
     if (provider === "gemini") {
       url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
     } else {
-      const base = safeBase(provider, baseUrl);
+      let base: string;
+      if (provider === "freellmapi") {
+        if (process.env.FREELLMAPI_LOCAL_ENABLED !== "true") throw new Error("Local FreeLLMAPI access is disabled. Set FREELLMAPI_LOCAL_ENABLED=true only on your private laptop server.");
+        if (!baseUrl) throw new Error("FreeLLMAPI Base URL is required.");
+        const parsed = new URL(baseUrl);
+        const host = parsed.hostname.toLowerCase();
+        if (!["localhost", "127.0.0.1", "::1"].includes(host) || !["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error("FreeLLMAPI must use a credential-free local loopback URL.");
+        parsed.search = ""; parsed.hash = "";
+        base = parsed.toString().replace(/\/+$/, "");
+      } else {
+        base = safeBase(provider, baseUrl);
+      }
       url = base + "/models";
       if (provider === "claude") {
         headers["x-api-key"] = apiKey;

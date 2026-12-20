@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "start:private": "next start --hostname 127.0.0.1 --port 3000"
   },
   "dependencies": {
     "next": "^15.5.0",

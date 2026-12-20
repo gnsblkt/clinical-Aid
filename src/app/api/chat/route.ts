@@ -1,10 +1,10 @@
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 import { NextRequest } from "next/server";
 import { MEDICAL_INTELLIGENCE_SYSTEM_PROMPT } from "@/lib/ai/medicalIntelligence";
 import { MEDICAL_INTELLIGENCE_MODULE_PROMPT } from "@/lib/ai/medicalIntelligenceModules";
 
-type Provider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "custom";
+type Provider = "gemini" | "groq" | "openrouter" | "deepinfra" | "openai" | "claude" | "deepseek" | "freellmapi" | "custom";
 type Message = { role: "system" | "user" | "assistant"; content: string };
 const BASES: Partial<Record<Provider, string>> = {
   groq: "https://api.groq.com/openai/v1",
@@ -35,6 +35,17 @@ function safeCustomUrl(value: string) {
   return url.toString().replace(/\/+$/, "");
 }
 function getBase(provider: Provider, baseUrl?: string) {
+  if (provider === "freellmapi") {
+    if (process.env.FREELLMAPI_LOCAL_ENABLED !== "true") throw new Error("Local FreeLLMAPI access is disabled. Set FREELLMAPI_LOCAL_ENABLED=true only on your private laptop server.");
+    if (!baseUrl) throw new Error("FreeLLMAPI Base URL is required.");
+    let url: URL;
+    try { url = new URL(baseUrl); } catch { throw new Error("FreeLLMAPI Base URL must be a valid URL."); }
+    const host = url.hostname.toLowerCase();
+    const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1";
+    if (!loopback || !["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error("FreeLLMAPI must use a credential-free loopback URL such as http://127.0.0.1:31415/v1.");
+    url.search = ""; url.hash = "";
+    return url.toString().replace(/\/+$/, "");
+  }
   if (provider === "custom") {
     if (!baseUrl) throw new Error("Custom Base URL is required.");
     return safeCustomUrl(baseUrl);
@@ -54,7 +65,7 @@ export async function POST(request: NextRequest) {
   const { provider, apiKey, model, messages, baseUrl, stream = true, mode = "normal" } = body ?? {};
   const queryMode = ["normal", "textbook", "deep_research", "medical_intelligence"].includes(mode) ? mode : "normal";
   if (mode !== undefined && !["normal", "textbook", "deep_research", "medical_intelligence"].includes(mode)) return jsonError("Invalid query mode.", 400);
-  const providers: Provider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "custom"];
+  const providers: Provider[] = ["gemini", "groq", "openrouter", "deepinfra", "openai", "claude", "deepseek", "freellmapi", "custom"];
   if (!providers.includes(provider)) return jsonError("Unsupported AI provider.", 400);
   if (queryMode === "textbook") {
     const agentUrl = process.env.RAGFLOW_AGENT_URL;
