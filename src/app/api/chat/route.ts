@@ -44,7 +44,7 @@ function getBase(provider: Provider, baseUrl?: string) {
     const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1";
     if (!loopback || !["http:", "https:"].includes(url.protocol)) throw new Error("For local development, FreeLLMAPI must use a loopback address such as http://127.0.0.1:31415/v1.");
     url.search = ""; url.hash = "";
-    return url.toString().replace(/\\/+$/, "");
+    return url.toString().replace(/\/+$/, "");
   }
   if (provider === "custom") {
     if (!baseUrl) throw new Error("Custom Base URL is required.");
